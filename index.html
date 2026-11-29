@@ -130,6 +130,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 /* shots */
 .shot{margin:0}
 .shot img{width:100%;display:block;border-radius:14px;border:1px solid var(--line)}
+.shot figcaption b{color:var(--txt)}
 .shot figcaption{color:var(--dim);font-size:13px;margin-top:8px}
 
 .stack{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
@@ -723,11 +724,19 @@ footer p+p{margin-top:6px}
 <section id="tools">
   <h2><span class="no">06</span>工具畫面</h2>
   <p class="sub">以下為本機戰情室的實際畫面截圖（2026-11-27 ~ 11-29）。系統在本機運行，此頁為靜態快照。</p>
-  <div class="grid2">
-    <figure class="shot"><img src="assets/warroom.jpg" alt="戰情室首頁：策略統計與部門組織圖" loading="lazy"><figcaption>戰情室首頁：策略總數、育成與淘汰狀態，各專員即時工作狀態。</figcaption></figure>
-    <figure class="shot"><img src="assets/flow.jpg" alt="盤中金流：題材輪動象限與時間熱力圖" loading="lazy"><figcaption>盤中金流：約 40 個題材每分鐘的資金熱度與相對強弱，可回放當日輪動軌跡。</figcaption></figure>
+  <div class="panel flowbox">
+    <b>盤中金流觀測器</b>
+    <p class="chart-cap" style="margin:4px 0 14px">把全市場個股每分鐘的成交與漲跌，彙總成約 40 個題材，看資金正在往哪裡跑。畫面為 2026-11-27 13:35 的回放。</p>
+    <figure class="shot"><img src="assets/flow_top.png" alt="盤中金流：全市場概況與回放列" loading="lazy"></figure>
+    <div class="grid2" style="margin-top:14px">
+      <figure class="shot"><img src="assets/flow_quadrant.png" alt="輪動象限" loading="lazy"><figcaption><b>輪動象限</b>：橫軸是近 30 分鐘的成交熱度（相對平常的倍數），縱軸是相對大盤的強弱，尾巴是過去 30 分鐘的移動軌跡。右上＝資金湧入且領漲；右下＝爆量但下殺。</figcaption></figure>
+      <figure class="shot"><img src="assets/flow_heatmap.png" alt="時間熱力圖" loading="lazy"><figcaption><b>時間熱力圖</b>：每 5 分鐘一格，橘色越深代表資金越熱、藍色代表冷，可以看出各題材在一天中什麼時候開始升溫或退潮。</figcaption></figure>
+    </div>
   </div>
-  <figure class="shot" style="margin-top:16px"><img src="assets/ma_alignment.jpg" alt="均線多空排列家數走勢" loading="lazy"><figcaption>市場廣度：均線多頭／空頭排列家數走勢（盤後報告自動更新）。</figcaption></figure>
+  <div class="grid2" style="margin-top:16px">
+    <figure class="shot"><img src="assets/warroom.jpg" alt="戰情室首頁：策略統計與部門組織圖" loading="lazy"><figcaption>戰情室首頁：策略總數、育成與淘汰狀態，各專員即時工作狀態。</figcaption></figure>
+    <figure class="shot"><img src="assets/ma_alignment.jpg" alt="均線多空排列家數走勢" loading="lazy"><figcaption>市場廣度：均線多頭／空頭排列家數走勢（盤後報告自動更新）。</figcaption></figure>
+  </div>
 
   <div class="panel" style="margin-top:22px">
     <b>技術棧</b>
