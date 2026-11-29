@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 研究團隊戰情室｜台股量化研究作品集 · 林瑞碁</title>
+<meta name="description" content="以 AI agent 建立的台股量化研究系統：預註冊檢定、樣本外驗證、交易成本與偏誤稽核。">
+<style>
+:root{
+  --bg:#070b13; --panel:rgba(22,30,46,.72); --panel2:#141d2e;
+  --line:rgba(120,150,200,.16); --txt:#eaf1fb; --dim:#8a9bb8; --dim2:#6b7c99;
+  --accent:#5aa9ff; --green:#43d98a; --red:#ff6f7d; --amber:#ffc24b; --purple:#b58cff; --teal:#43d0c0;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:
+    radial-gradient(1200px 600px at 80% -10%, rgba(70,120,220,.18), transparent 60%),
+    radial-gradient(900px 500px at 0% 60%, rgba(120,90,220,.10), transparent 55%),
+    var(--bg);
+  color:var(--txt);font-family:-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei","Segoe UI",sans-serif;
+  font-size:15px;line-height:1.7;-webkit-font-smoothing:antialiased;
+}
+a{color:var(--accent);text-decoration:none}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+nav{position:sticky;top:0;z-index:20;background:rgba(7,11,19,.78);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;justify-content:space-between;align-items:center;height:56px;gap:16px}
+.brand{font-weight:800;background:linear-gradient(90deg,#9cc6ff,#cdb4ff);-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap}
+nav .links{display:flex;gap:18px;font-size:13px;overflow-x:auto}
+nav .links a{color:var(--dim);white-space:nowrap}
+nav .links a:hover{color:var(--txt)}
+
+header.hero{padding:72px 0 40px}
+.eyebrow{color:var(--accent);font-size:13px;font-weight:600;letter-spacing:.08em}
+h1{font-size:40px;line-height:1.25;margin:10px 0 16px;font-weight:800;letter-spacing:.01em}
+h1 .grad{background:linear-gradient(90deg,#9cc6ff,#cdb4ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:#c3cfe3;font-size:17px;max-width:760px}
+.byline{margin-top:18px;color:var(--dim);font-size:13px}
+
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:36px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 20px;position:relative;overflow:hidden}
+.stat::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--c,var(--accent))}
+.stat .num{font-size:32px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat .lbl{color:var(--dim);font-size:13px;margin-top:6px}
+
+section{padding:56px 0 8px}
+h2{font-size:26px;font-weight:800;margin-bottom:6px}
+h2 .no{color:var(--dim2);font-weight:600;margin-right:10px;font-variant-numeric:tabular-nums}
+.sub{color:var(--dim);margin-bottom:26px;max-width:780px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:24px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+
+/* org */
+.org{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:14px}
+.mgr{max-width:320px;margin:0 auto;text-align:center;border:1px solid rgba(255,209,102,.45);background:rgba(255,209,102,.06);border-radius:14px;padding:12px}
+.mgr b{display:block}.mgr span{color:var(--dim);font-size:13px}
+.og{border-top:3px solid var(--gc);background:var(--panel2);border-radius:12px;padding:12px}
+.og h4{color:var(--gc);font-size:14px;margin-bottom:8px}
+.og li{list-style:none;font-size:13px;padding:6px 0;border-top:1px solid var(--line)}
+.og li:first-of-type{border-top:0}
+.og li small{display:block;color:var(--dim);font-size:12px}
+.veto{display:inline-block;font-size:11px;color:var(--red);border:1px solid rgba(255,111,125,.5);border-radius:999px;padding:0 6px;margin-left:4px}
+
+/* flow steps */
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:18px}
+.step{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px}
+.step .n{color:var(--accent);font-weight:800;font-size:13px}
+.step b{display:block;margin:2px 0 4px}
+.step p{color:var(--dim);font-size:13px;line-height:1.55}
+
+/* rules */
+.rules{display:grid;grid-template-columns:1fr 1fr;gap:10px 24px;margin-top:6px}
+.rule{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.rule .k{color:var(--green);font-weight:700;white-space:nowrap}
+.rule p{color:#c3cfe3;font-size:14px}
+
+/* funnel */
+.funnel{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.fbar{display:grid;grid-template-columns:120px 1fr 64px;align-items:center;gap:12px;font-size:13px}
+.fbar .track{height:22px;background:rgba(255,255,255,.04);border-radius:6px;overflow:hidden}
+.fbar .fill{height:100%;border-radius:6px}
+.fbar .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+
+/* schedule */
+.sched{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.slot{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.slot .t{font-variant-numeric:tabular-nums;color:var(--amber);font-weight:800}
+.slot p{font-size:13px;color:#c3cfe3}
+
+/* cases */
+.case{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:26px;margin-bottom:18px}
+.case .tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;margin-right:6px}
+.tag.nogo{color:var(--red);background:rgba(255,111,125,.12)}
+.tag.flip{color:var(--amber);background:rgba(255,194,75,.12)}
+.tag.ok{color:var(--green);background:rgba(67,217,138,.12)}
+.tag.meta{color:var(--dim);background:rgba(255,255,255,.05)}
+.case h3{font-size:21px;margin:10px 0 6px}
+.case .q{color:#c3cfe3;margin-bottom:16px}
+.case .cols{display:grid;grid-template-columns:1.1fr 1fr;gap:22px;align-items:start}
+.kv{font-size:14px}
+.kv dt{color:var(--dim);font-size:12px;margin-top:10px}
+.kv dd{color:#dbe5f5}
+.verdict{margin-top:16px;padding:12px 14px;border-left:3px solid var(--amber);background:rgba(255,194,75,.06);border-radius:0 10px 10px 0;font-size:14px}
+.verdict b{color:var(--amber)}
+svg text{font-family:inherit}
+.chart-cap{color:var(--dim2);font-size:12px;margin-top:6px}
+
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--dim);font-weight:600;font-size:12px}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.neg{color:var(--red)}.pos{color:var(--green)}
+
+/* audit */
+.audit{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.au{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:16px}
+.au b{display:block;margin-bottom:4px}
+.au p{color:var(--dim);font-size:13.5px}
+.au .fix{color:var(--green);font-size:13px;margin-top:6px}
+
+/* shots */
+.shot{margin:0}
+.shot img{width:100%;display:block;border-radius:14px;border:1px solid var(--line)}
+.shot figcaption{color:var(--dim);font-size:13px;margin-top:8px}
+
+.stack{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{font-size:12.5px;border:1px solid var(--line);border-radius:999px;padding:3px 12px;color:#c3cfe3;background:rgba(255,255,255,.03)}
+
+footer{margin-top:64px;padding:28px 0 48px;border-top:1px solid var(--line);color:var(--dim2);font-size:12.5px}
+footer p+p{margin-top:6px}
+
+@media (max-width:860px){
+  h1{font-size:30px}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .grid2,.grid3,.case .cols,.audit,.rules{grid-template-columns:1fr}
+  .org{grid-template-columns:repeat(2,1fr)}
+  .steps{grid-template-columns:1fr}
+  .sched{grid-template-columns:repeat(2,1fr)}
+  nav .links{display:none}
+}
+</style>
+</head>
+<body>
+
+<nav><div class="wrap">
+  <div class="brand">📊 AI 研究團隊 · 戰情室</div>
+  <div class="links">
+    <a href="#system">系統架構</a><a href="#discipline">研究紀律</a><a href="#pipeline">策略產線</a>
+    <a href="#cases">研究案例</a><a href="#audit">偏誤稽核</a><a href="#tools">工具畫面</a>
+  </div>
+</div></nav>
+
+<div class="wrap">
+
+<header class="hero">
+  <div class="eyebrow">台股量化研究作品集 · 2026/06 – 2026/11</div>
+  <h1>用 AI 組一支研究團隊，<br><span class="grad">專門來否定我的想法</span></h1>
+  <p class="lead">我用 Claude Code 建立一套多 agent 的台股研究系統。我負責提出研究問題、訂定檢驗紀律；AI 研究員負責取數、寫程式、跑回測。系統設計的重點不是找出漂亮的回測，而是讓「看起來有效」的東西很難通過。</p>
+  <div class="byline">林瑞碁 · 個人自學專案 · 研究用途，不構成投資建議</div>
+
+  <div class="stats">
+    <div class="stat" style="--c:var(--accent)"><div class="num">648</div><div class="lbl">自動產出並回測的策略</div></div>
+    <div class="stat" style="--c:var(--green)"><div class="num">1</div><div class="lbl">通過樣本外＋紙上育成畢業</div></div>
+    <div class="stat" style="--c:var(--purple)"><div class="num">217</div><div class="lbl">累積個股研究檔</div></div>
+    <div class="stat" style="--c:var(--amber)"><div class="num">10+</div><div class="lbl">經完整檢定後 No-Go 收案的研究</div></div>
+  </div>
+</header>
+
+<!-- 01 system -->
+<section id="system">
+  <h2><span class="no">01</span>系統架構：一個有否決權的研究部門</h2>
+  <p class="sub">12 個 AI 專員分成五組，各自有明確職責。研究組的分析師彼此<strong>獨立產出觀點、不得互相參照</strong>，避免判斷被污染；整合時明確標出分歧，不強行抹平；任何交易建議都要經過風控長審查。</p>
+  <div class="panel">
+    <div class="mgr"><b>👔 部門經理</b><span>統籌調度、整合各方觀點、標示分歧</span></div>
+    <div class="org">
+      <div class="og" style="--gc:var(--accent)"><h4>🔬 研究組</h4><ul>
+        <li>技術面分析師<small>價量、趨勢、型態</small></li>
+        <li>籌碼面分析師<small>法人、融資券、借券</small></li>
+        <li>基本面分析師<small>營收、財報、估值</small></li>
+        <li>總經分析師<small>大盤、類股輪動</small></li></ul></div>
+      <div class="og" style="--gc:var(--purple)"><h4>🧮 量化組</h4><ul>
+        <li>量化研究員<small>因子統計驗證</small></li>
+        <li>因子工程師<small>特徵工程、資料清洗</small></li></ul></div>
+      <div class="og" style="--gc:var(--teal)"><h4>♟️ 策略組</h4><ul>
+        <li>策略設計師<small>把觀點轉成可交易規則</small></li>
+        <li>回測工程師<small>回測、打假量化結果</small></li></ul></div>
+      <div class="og" style="--gc:var(--red)"><h4>🛡️ 風控組</h4><ul>
+        <li>風控長<span class="veto">否決權</span><small>停損、部位上限、紅線審查</small></li>
+        <li>部位管理<small>資金配置、加減碼</small></li></ul></div>
+      <div class="og" style="--gc:#9aa7bd"><h4>🗄️ 資料工程</h4><ul>
+        <li>資料工程師<small>資料層、API 健康度、快取</small></li></ul></div>
+    </div>
+
+    <div class="steps">
+      <div class="step"><div class="n">STEP 1</div><b>獨立分析</b><p>各分析師分別產出觀點，互不參照</p></div>
+      <div class="step"><div class="n">STEP 2</div><b>量化驗證</b><p>涉及訊號必附統計證據，不接受「看起來有效」</p></div>
+      <div class="step"><div class="n">STEP 3</div><b>整合</b><p>經理彙整，明確標示分歧點</p></div>
+      <div class="step"><div class="n">STEP 4</div><b>風控否決</b><p>無停損與部位上限的建議一律無效</p></div>
+      <div class="step"><div class="n">STEP 5</div><b>留痕</b><p>決策與假設寫入日誌，事後對答案</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 02 discipline -->
+<section id="discipline">
+  <h2><span class="no">02</span>研究紀律：寫死在規則裡的六條</h2>
+  <p class="sub">量化研究最容易自我欺騙。以下規則寫在部門總則，每個 agent 執行任務前都會載入；回測工程師有義務挑戰量化組的結果。</p>
+  <div class="panel">
+    <div class="rules">
+      <div class="rule"><span class="k">樣本切分</span><p>所有策略區分樣本內／樣本外，禁止只報樣本內績效。</p></div>
+      <div class="rule"><span class="k">Walk-forward</span><p>參數最佳化必須滾動前進驗證，單一固定參數的漂亮回測不採信。</p></div>
+      <div class="rule"><span class="k">無前視</span><p>只用當下已知的資料；財報、營收一律用<strong>實際公布日</strong>而非報表期間。</p></div>
+      <div class="rule"><span class="k">倖存者偏誤</span><p>股票池須含已下市標的，否則明確聲明限制。</p></div>
+      <div class="rule"><span class="k">交易成本</span><p>必計手續費、證交稅、滑價，否則結論作廢。</p></div>
+      <div class="rule"><span class="k">過度配適</span><p>參數越多越可疑；報告須說明自由度與穩健性測試。</p></div>
+    </div>
+    <p class="chart-cap" style="margin-top:14px">期貨策略另採<strong>預註冊</strong>：回測前先寫死規格、關卡與成本模型，結果無論好壞全表回報，不得事後改門檻。</p>
+  </div>
+</section>
+
+<!-- 03 pipeline -->
+<section id="pipeline">
+  <h2><span class="no">03</span>自動策略研發產線：648 進，1 出</h2>
+  <p class="sub">每個交易日，AI 依研究假設自動生成策略程式碼、回測、審查；通過的進入「紙上育成」做前向模擬，必須贏過基準才能畢業。產線本身也被稽核過：曾發現「精進」機制其實是隨機漫步，改成子代必須勝過父代才能接棒。</p>
+  <div class="grid2">
+    <div class="panel">
+      <div class="funnel">
+        <div class="fbar"><span>產出並回測</span><div class="track"><div class="fill" style="width:100%;background:var(--accent)"></div></div><span class="v">648</span></div>
+        <div class="fbar"><span>回測即淘汰</span><div class="track"><div class="fill" style="width:99.1%;background:rgba(255,111,125,.55)"></div></div><span class="v">642</span></div>
+        <div class="fbar"><span>審核退回／近失</span><div class="track"><div class="fill" style="width:1%;min-width:6px;background:rgba(255,194,75,.6)"></div></div><span class="v">2</span></div>
+        <div class="fbar"><span>育成後退役</span><div class="track"><div class="fill" style="width:1%;min-width:6px;background:rgba(255,111,125,.55)"></div></div><span class="v">3</span></div>
+        <div class="fbar"><span>畢業</span><div class="track"><div class="fill" style="width:1%;min-width:6px;background:var(--green)"></div></div><span class="v">1</span></div>
+      </div>
+      <p class="chart-cap">資料截至 2026-11-28，取自策略登記簿。</p>
+    </div>
+    <div class="panel">
+      <b>每日自動排程（macOS launchd）</b>
+      <div class="sched" style="margin-top:12px">
+        <div class="slot"><div class="t">08:30</div><p>盤前報告：夜盤、國際盤、今日除權息</p></div>
+        <div class="slot"><div class="t">09:00</div><p>盤中提醒：急拉爆量／反轉</p></div>
+        <div class="slot"><div class="t">10:00</div><p>個股自動研究 2–5 檔</p></div>
+        <div class="slot"><div class="t">盤中</div><p>題材金流：每分鐘全市場面板</p></div>
+        <div class="slot"><div class="t">18:30</div><p>盤後報告（法人初值）</p></div>
+        <div class="slot"><div class="t">21:00</div><p>策略研發循環＋育成判定</p></div>
+        <div class="slot"><div class="t">22:30</div><p>法人定案值覆核、發校正版</p></div>
+        <div class="slot"><div class="t">每日</div><p>研判自動計分（對答案）</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 04 cases -->
+<section id="cases">
+  <h2><span class="no">04</span>研究案例：大多數答案是「不成立」</h2>
+  <p class="sub">挑出四個有代表性的研究。共同點是：結論和我原本的直覺不同，而且是被資料推翻，不是被說服。</p>
+
+  <!-- case 1 -->
+  <article class="case">
+    <span class="tag flip">直覺被推翻</span><span class="tag meta">事件研究 · 2026-09</span>
+    <h3>大盤重挫時「逆勢收紅」的股票，真的是強勢股嗎？</h3>
+    <p class="q">市場常說殺盤日抗跌的股票有主力護盤，之後會領漲。用 18 年全市場資料檢驗。</p>
+    <div class="cols">
+      <div>
+        <svg viewBox="0 0 460 250" width="100%" role="img" aria-label="殺盤日依相對強弱十分位的後續10日超額報酬">
+          <line x1="40" y1="125" x2="450" y2="125" stroke="rgba(160,180,210,.35)"/>
+          <text x="34" y="129" fill="#8a9bb8" font-size="11" text-anchor="end">0</text>
+          <text x="34" y="47" fill="#8a9bb8" font-size="11" text-anchor="end">+0.5%</text>
+          <text x="34" y="207" fill="#8a9bb8" font-size="11" text-anchor="end">−0.5%</text>
+          <line x1="40" y1="43" x2="450" y2="43" stroke="rgba(160,180,210,.08)"/>
+          <line x1="40" y1="203" x2="450" y2="203" stroke="rgba(160,180,210,.08)"/>
+          <!-- scale: 0.5% = 80px ; values 10d: .45 .23 .24 .07 .03 -.02 -.04 -.16 -.40 -.42 -->
+          <g>
+            <rect x="48"  y="53"  width="30" height="72" rx="3" fill="#43d98a"/>
+            <rect x="89"  y="88"  width="30" height="37" rx="3" fill="#43d98a" opacity=".85"/>
+            <rect x="130" y="87"  width="30" height="38" rx="3" fill="#43d98a" opacity=".85"/>
+            <rect x="171" y="114" width="30" height="11" rx="3" fill="#43d98a" opacity=".6"/>
+            <rect x="212" y="120" width="30" height="5"  rx="2" fill="#43d98a" opacity=".5"/>
+            <rect x="253" y="125" width="30" height="3"  rx="2" fill="#ff6f7d" opacity=".5"/>
+            <rect x="294" y="125" width="30" height="6"  rx="2" fill="#ff6f7d" opacity=".55"/>
+            <rect x="335" y="125" width="30" height="26" rx="3" fill="#ff6f7d" opacity=".7"/>
+            <rect x="376" y="125" width="30" height="64" rx="3" fill="#ff6f7d" opacity=".85"/>
+            <rect x="417" y="125" width="30" height="67" rx="3" fill="#ff6f7d"/>
+          </g>
+          <g fill="#c3cfe3" font-size="10.5" text-anchor="middle">
+            <text x="63" y="47">+0.45</text><text x="432" y="206">−0.42</text>
+          </g>
+          <g fill="#8a9bb8" font-size="11" text-anchor="middle">
+            <text x="63" y="243">最弱</text><text x="104" y="243">2</text><text x="145" y="243">3</text><text x="186" y="243">4</text><text x="227" y="243">5</text>
+            <text x="268" y="243">6</text><text x="309" y="243">7</text><text x="350" y="243">8</text><text x="391" y="243">9</text><text x="432" y="243">最強</text>
+          </g>
+        </svg>
+        <p class="chart-cap">殺盤日（加權 ≤ −1%，613 天）依當日相對強弱分十組，隔日開盤買進、持有 10 日的 beta 調整後超額報酬（%）。</p>
+      </div>
+      <dl class="kv">
+        <dt>資料與方法</dt><dd>2008–2026，全市場普通股 2,130 檔；隔日開盤進場（排除買不到的漲停）；基準用當日合格母體等權，避免把規模效應當 alpha；Newey-West 修正重疊樣本。</dd>
+        <dt>結果</dt><dd>十組幾乎完全單調：越「抗跌」之後越落後。大盤跌超過 3% 的日子，逆勢收紅股 20 日落後 <strong class="neg">−2.11%</strong>。</dd>
+        <dt>打假</dt><dd>樣本外（2018–2026）仍顯著；19 個年度中 18 年為負；流動性越高效果越強（排除冷門股雜訊）；控制 beta 後仍顯著。</dd>
+      </dl>
+    </div>
+    <div class="verdict"><b>結論：</b>是迷思，而且方向相反。部分原因是抗跌股多為低 beta 防禦股，大盤反彈時跟不上；但控制 beta 後效果依然存在。延伸研究另發現：殺盤日的大盤後續報酬與「跌幅」無關，與「是否站在季線之上」有關。</div>
+  </article>
+
+  <!-- case 2 -->
+  <article class="case">
+    <span class="tag flip">診斷修正</span><span class="tag meta">產線診斷 · 2026-08</span>
+    <h3>籌碼策略全滅：是訊號無效，還是成本殺死了它？</h3>
+    <p class="q">接上法人籌碼資料後，產線產出的 4 支籌碼策略樣本外全數陣亡，最大回撤高達 −99.5%。敗得太乾淨，不像訊號沒用，於是做成本拆解。</p>
+    <div class="cols">
+      <div>
+        <table>
+          <thead><tr><th>策略（2013–2026）</th><th class="num">零成本</th><th class="num">含成本</th><th class="num">年換手</th></tr></thead>
+          <tbody>
+            <tr><td>三大法人同買</td><td class="num pos">+1,676%</td><td class="num neg">−99.5%</td><td class="num">182</td></tr>
+            <tr><td>外資連買</td><td class="num pos">+931%</td><td class="num neg">−97.3%</td><td class="num">132</td></tr>
+            <tr><td>投信連買</td><td class="num pos">+3,316%</td><td class="num neg">−37.5%</td><td class="num">89</td></tr>
+            <tr><td>法人買超佔量比</td><td class="num pos">+760%</td><td class="num neg">−70.0%</td><td class="num">75</td></tr>
+          </tbody>
+        </table>
+        <p class="chart-cap">同一組訊號，只差在是否計入手續費、證交稅與滑價。</p>
+      </div>
+      <dl class="kv">
+        <dt>延伸檢查</dt><dd>全市場 183 支策略呈單調關係：年換手 &lt;40 次者 Sharpe 中位數 +0.76；40–80 次者僅 +0.16，回撤中位數從 −27% 惡化到 −55%。</dd>
+        <dt>附帶發現</dt><dd>原本的品質關卡把失敗歸因於「跨市場環境不穩」，其實那只是症狀；精進引擎一直朝錯誤方向優化。</dd>
+      </dl>
+    </div>
+    <div class="verdict"><b>結論：</b>籌碼不是沒有資訊，<strong>換手成本才是真死因</strong>。之後的策略設計把換手率當作硬限制，而不是事後才看。</div>
+  </article>
+
+  <!-- case 3 -->
+  <article class="case">
+    <span class="tag nogo">No-Go</span><span class="tag meta">預註冊檢定 · 2026-09 ~ 11</span>
+    <h3>台指期純價格規則：五個時間尺度，全數收案</h3>
+    <p class="q">從日頻趨勢、日內、網格到 60/5 分鐘多週期，每一輪都先寫死規格與關卡，再一次跑完、全表回報。</p>
+    <div class="cols">
+      <div>
+        <table>
+          <thead><tr><th>研究</th><th class="num">格數</th><th class="num">過關</th><th>關鍵證據</th></tr></thead>
+          <tbody>
+            <tr><td>微台網格</td><td class="num">—</td><td class="num neg">0</td><td>台指不均值回歸（VR≥1），停損群聚</td></tr>
+            <tr><td>微台日內</td><td class="num">19</td><td class="num neg">0</td><td>正值全靠 2026 單一年</td></tr>
+            <tr><td>台指期日頻（28 年）</td><td class="num">13</td><td class="num neg">0</td><td>洗牌檢定第 38 百分位＝訊號無資訊</td></tr>
+            <tr><td>小台多週期（4 版）</td><td class="num">29</td><td class="num neg">0</td><td>5 分尺度的成本≈停損單位</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <dl class="kv">
+        <dt>方法</dt><dd>1998–2026 共 6,992 個交易日；walk-forward（5 年訓練／1 年測試）、Bonferroni 多重檢定校正、部位洗牌 200 次、alpha 迴歸、牛熊分段、換月成本。</dd>
+        <dt>最容易騙人的一格</dt><dd>「只做多」版本看起來過關，但扣掉大盤後超額 Sharpe 為 <strong class="neg">−0.59</strong>：它賺的是 beta，不是 alpha。</dd>
+      </dl>
+    </div>
+    <div class="verdict"><b>結論：</b>台指期在這幾個尺度上沒有可用的純價格 edge，定位改為避險工具。預註冊讓我不能在看到結果後偷偷改門檻。</div>
+  </article>
+
+  <!-- case 4 -->
+  <article class="case">
+    <span class="tag ok">自我計分</span><span class="tag meta">研判回測 · 2026-11</span>
+    <h3>每天的盤前盤後研判，到底準不準？</h3>
+    <p class="q">系統每天自動產出盤前與盤後報告。與其覺得自己看得很準，不如把 91 個交易日的研判拿出來對答案。</p>
+    <div class="cols">
+      <div>
+        <table>
+          <thead><tr><th>項目</th><th class="num">結果</th><th>判讀</th></tr></thead>
+          <tbody>
+            <tr><td>事實數字（收盤、成交額）</td><td class="num pos">91/91</td><td>資料層可靠</td></tr>
+            <tr><td>盤前定調 → 收盤方向</td><td class="num">75.4%</td><td>只看夜盤就有 77.6%</td></tr>
+            <tr><td>盤後「明日大盤」隔日方向</td><td class="num">58.5%</td><td>永遠猜漲 50.6%</td></tr>
+            <tr><td>盤後研判 5 日方向</td><td class="num neg">46.8%</td><td>≈擲硬幣</td></tr>
+            <tr><td>「最強勢名單」20 日超額</td><td class="num neg">−1.96%</td><td>反指標（t=−2.11）</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <dl class="kv">
+        <dt>經驗法則逐條驗證</dt><dd>✅ 外資大賣超 300 億隔日仍賣 80.6%<br>✅ 漲停股隔日開高後平均 −0.90%（t=−3.73）<br>❌「量縮下跌偏整理、帶量才惡化」：10 年樣本無差異（p=0.96），停用</dd>
+        <dt>後續</dt><dd>把對答案做成每日自動計分，不再憑印象評估自己。</dd>
+      </dl>
+    </div>
+    <div class="verdict"><b>結論：</b>報告的價值在整理事實與情境，不在猜大盤方向。點名股看得到但買不到：隔日平均跳空 +1.12%，理論超額大多在開盤就被吃掉。</div>
+  </article>
+
+  <div class="panel">
+    <b>其他收案研究（節錄）</b>
+    <table style="margin-top:10px">
+      <thead><tr><th>題目</th><th>結論</th></tr></thead>
+      <tbody>
+        <tr><td>0050 廣度擇時</td><td>112 組 IC 全不顯著；權重加權廣度實為台積電漲跌的開關</td></tr>
+        <tr><td>跟風股反向放空</td><td>500 日分鐘級檢定，扣成本無利可圖；粗篩的好結果來自前視</td></tr>
+        <tr><td>分點跟單</td><td>超額六成是規模 beta；資料落後一兩天 vs 持有期短，可配置部位為零</td></tr>
+        <tr><td>借券餘額變化率</td><td>6 組檢定全不顯著；日頻重疊樣本會造出假顯著</td></tr>
+        <tr><td>溢價公開收購</td><td>搶到漲停隔日 +4.9%，但溢價 ≥15% 多數鎖死買不到，追價為負期望值</td></tr>
+        <tr><td>主動 ETF 溢價放空</td><td>No-Go；海外型 ETF 官方淨值有前視問題</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 05 audit -->
+<section id="audit">
+  <h2><span class="no">05</span>偏誤稽核：我抓到自己犯過的錯</h2>
+  <p class="sub">比起策略失敗，更危險的是用錯的數字得出漂亮的結論。以下都是在既有研究中被自己發現、修正，並寫成檢查規則的案例。</p>
+  <div class="audit">
+    <div class="au"><b>名次選股偏誤</b><p>回測股票池用「現在的」前 N 大，等於事先知道誰會長大，灌水出假 alpha。</p><div class="fix">→ 改用當時點可得的固定門檻＋walk-forward＋alpha 迴歸三關</div></div>
+    <div class="au"><b>缺值藏住回撤</b><p>128 個 NaN 剛好藏住 2022 空頭，最大回撤 −47.7% 被誤報成 −37.2%。</p><div class="fix">→ 報酬序列產出後強制檢查無缺值</div></div>
+    <div class="au"><b>基準選錯，結論反轉</b><p>等權中小股投組只比 0050，量到的是規模 beta；補上等權母體基準後，「訊號失效」的推論被推翻。</p><div class="fix">→ 基準必須與投組母體同口徑</div></div>
+    <div class="au"><b>分年切割漏一季</b><p>季頻 NAV 用 groupby(年) 取頭尾，漏掉 12 月到 3 月那季，2026 超額從 +49pp 誤算成 +2.8pp。</p><div class="fix">→ 跨期報酬一律用連續序列相乘</div></div>
+    <div class="au"><b>子集診斷不是規則</b><p>從既有交易切出「美股時段」的正值，寫成規則重跑就消失，t 值從 0.98 掉到 0.24。</p><div class="fix">→ 事後切出的子集只能當假設，必須重新預註冊</div></div>
+    <div class="au"><b>二手資料誤判</b><p>個股研究依賴二手摘要，被法說會一手簡報推翻；二手摘要系統性漏掉資產負債表與現金流。</p><div class="fix">→ 核心論點必須回查一手資料</div></div>
+  </div>
+</section>
+
+<!-- 06 tools -->
+<section id="tools">
+  <h2><span class="no">06</span>工具畫面</h2>
+  <p class="sub">以下為本機戰情室的實際畫面截圖（2026-11-27 ~ 11-29）。系統在本機運行，此頁為靜態快照。</p>
+  <div class="grid2">
+    <figure class="shot"><img src="assets/warroom.jpg" alt="戰情室首頁：策略統計與部門組織圖" loading="lazy"><figcaption>戰情室首頁：策略總數、育成與淘汰狀態，各專員即時工作狀態。</figcaption></figure>
+    <figure class="shot"><img src="assets/flow.jpg" alt="盤中金流：題材輪動象限與時間熱力圖" loading="lazy"><figcaption>盤中金流：約 40 個題材每分鐘的資金熱度與相對強弱，可回放當日輪動軌跡。</figcaption></figure>
+  </div>
+  <figure class="shot" style="margin-top:16px"><img src="assets/ma_alignment.jpg" alt="均線多空排列家數走勢" loading="lazy"><figcaption>市場廣度：均線多頭／空頭排列家數走勢（盤後報告自動更新）。</figcaption></figure>
+
+  <div class="panel" style="margin-top:22px">
+    <b>技術棧</b>
+    <div class="stack">
+      <span class="chip">Claude Code（多 agent 編制）</span><span class="chip">Python · pandas</span><span class="chip">FastAPI 戰情室</span>
+      <span class="chip">FinMind API</span><span class="chip">永豐 Shioaji API</span><span class="chip">parquet 快取＋速率限制</span>
+      <span class="chip">macOS launchd 排程</span><span class="chip">Newey-West · Fama-MacBeth · 洗牌檢定</span>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>本頁為個人自學研究作品集，所有內容皆為研究與模擬用途，不構成任何投資建議，亦不代表任何機構觀點。</p>
+  <p>市場資料來源：FinMind、永豐 Shioaji、臺灣證券交易所、臺灣期貨交易所；本頁僅呈現研究統計結果，不提供原始資料。</p>
+  <p>© 2026 林瑞碁</p>
+</footer>
+
+</div>
+</body>
+</html>
