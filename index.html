@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AI 研究團隊戰情室｜台股量化研究作品集 · 林瑞碁</title>
-<meta name="description" content="以 AI agent 建立的台股量化研究系統：預註冊檢定、樣本外驗證、交易成本與偏誤稽核。">
+<meta name="description" content="以 AI agent 建立的台股量化研究系統：樣本外驗證、交易成本與研判對答案。">
 <style>
 :root{
   --bg:#070b13; --panel:rgba(22,30,46,.72); --panel2:#141d2e;
@@ -112,13 +112,21 @@ th{color:var(--dim);font-weight:600;font-size:12px}
 td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .neg{color:var(--red)}.pos{color:var(--green)}
 
-/* audit */
-.audit{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.au{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:16px}
-.au b{display:block;margin-bottom:4px}
-.au p{color:var(--dim);font-size:13.5px}
-.au .fix{color:var(--green);font-size:13px;margin-top:6px}
-
+/* reports */
+.rtabs{display:flex;gap:8px;margin-bottom:12px}
+.rtab{font:inherit;font-size:13px;color:var(--dim);background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:6px 16px;cursor:pointer}
+.rtab.on{color:var(--txt);border-color:var(--accent);background:rgba(90,169,255,.12)}
+.report{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:24px 28px;max-height:720px;overflow:auto;font-size:14px}
+.report .rhead{font-size:20px;font-weight:800;margin-bottom:8px}
+.report h2{font-size:17px;margin:22px 0 8px;color:#cfe0ff}
+.report h3{font-size:15px;margin:14px 0 6px;color:var(--dim)}
+.report ul{padding-left:20px}.report li{margin:4px 0;color:#c3cfe3}
+.report p{margin:6px 0;color:#c3cfe3}
+.report strong{color:var(--txt)}
+.report table{margin:8px 0;font-size:13px}
+.report a{word-break:break-all}
+.report hr{border:0;border-top:1px solid var(--line);margin:18px 0}
+.report em{color:var(--dim2)}
 /* shots */
 .shot{margin:0}
 .shot img{width:100%;display:block;border-radius:14px;border:1px solid var(--line)}
@@ -133,7 +141,7 @@ footer p+p{margin-top:6px}
 @media (max-width:860px){
   h1{font-size:30px}
   .stats{grid-template-columns:repeat(2,1fr)}
-  .grid2,.grid3,.case .cols,.audit,.rules{grid-template-columns:1fr}
+  .grid2,.grid3,.case .cols,.rules{grid-template-columns:1fr}
   .org{grid-template-columns:repeat(2,1fr)}
   .steps{grid-template-columns:1fr}
   .sched{grid-template-columns:repeat(2,1fr)}
@@ -147,7 +155,7 @@ footer p+p{margin-top:6px}
   <div class="brand">📊 AI 研究團隊 · 戰情室</div>
   <div class="links">
     <a href="#system">系統架構</a><a href="#discipline">研究紀律</a><a href="#pipeline">策略產線</a>
-    <a href="#cases">研究案例</a><a href="#audit">偏誤稽核</a><a href="#tools">工具畫面</a>
+    <a href="#cases">研究案例</a><a href="#reports">報告範例</a><a href="#tools">工具畫面</a>
   </div>
 </div></nav>
 
@@ -215,7 +223,7 @@ footer p+p{margin-top:6px}
       <div class="rule"><span class="k">交易成本</span><p>必計手續費、證交稅、滑價，否則結論作廢。</p></div>
       <div class="rule"><span class="k">過度配適</span><p>參數越多越可疑；報告須說明自由度與穩健性測試。</p></div>
     </div>
-    <p class="chart-cap" style="margin-top:14px">期貨策略另採<strong>預註冊</strong>：回測前先寫死規格、關卡與成本模型，結果無論好壞全表回報，不得事後改門檻。</p>
+    <p class="chart-cap" style="margin-top:14px">部分研究另採<strong>預註冊</strong>：回測前先寫死規格、關卡與成本模型，結果無論好壞全表回報，不得事後改門檻。</p>
   </div>
 </section>
 
@@ -253,7 +261,7 @@ footer p+p{margin-top:6px}
 <!-- 04 cases -->
 <section id="cases">
   <h2><span class="no">04</span>研究案例：大多數答案是「不成立」</h2>
-  <p class="sub">挑出四個有代表性的研究。共同點是：結論和我原本的直覺不同，而且是被資料推翻，不是被說服。</p>
+  <p class="sub">挑出三個有代表性的研究。共同點是：結論和我原本的直覺不同，而且是被資料推翻，不是被說服。</p>
 
   <!-- case 1 -->
   <article class="case">
@@ -327,30 +335,6 @@ footer p+p{margin-top:6px}
     <div class="verdict"><b>結論：</b>籌碼不是沒有資訊，<strong>換手成本才是真死因</strong>。之後的策略設計把換手率當作硬限制，而不是事後才看。</div>
   </article>
 
-  <!-- case 3 -->
-  <article class="case">
-    <span class="tag nogo">No-Go</span><span class="tag meta">預註冊檢定 · 2026-09 ~ 11</span>
-    <h3>台指期純價格規則：五個時間尺度，全數收案</h3>
-    <p class="q">從日頻趨勢、日內、網格到 60/5 分鐘多週期，每一輪都先寫死規格與關卡，再一次跑完、全表回報。</p>
-    <div class="cols">
-      <div>
-        <table>
-          <thead><tr><th>研究</th><th class="num">格數</th><th class="num">過關</th><th>關鍵證據</th></tr></thead>
-          <tbody>
-            <tr><td>微台網格</td><td class="num">—</td><td class="num neg">0</td><td>台指不均值回歸（VR≥1），停損群聚</td></tr>
-            <tr><td>微台日內</td><td class="num">19</td><td class="num neg">0</td><td>正值全靠 2026 單一年</td></tr>
-            <tr><td>台指期日頻（28 年）</td><td class="num">13</td><td class="num neg">0</td><td>洗牌檢定第 38 百分位＝訊號無資訊</td></tr>
-            <tr><td>小台多週期（4 版）</td><td class="num">29</td><td class="num neg">0</td><td>5 分尺度的成本≈停損單位</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <dl class="kv">
-        <dt>方法</dt><dd>1998–2026 共 6,992 個交易日；walk-forward（5 年訓練／1 年測試）、Bonferroni 多重檢定校正、部位洗牌 200 次、alpha 迴歸、牛熊分段、換月成本。</dd>
-        <dt>最容易騙人的一格</dt><dd>「只做多」版本看起來過關，但扣掉大盤後超額 Sharpe 為 <strong class="neg">−0.59</strong>：它賺的是 beta，不是 alpha。</dd>
-      </dl>
-    </div>
-    <div class="verdict"><b>結論：</b>台指期在這幾個尺度上沒有可用的純價格 edge，定位改為避險工具。預註冊讓我不能在看到結果後偷偷改門檻。</div>
-  </article>
 
   <!-- case 4 -->
   <article class="case">
@@ -394,18 +378,345 @@ footer p+p{margin-top:6px}
   </div>
 </section>
 
-<!-- 05 audit -->
-<section id="audit">
-  <h2><span class="no">05</span>偏誤稽核：我抓到自己犯過的錯</h2>
-  <p class="sub">比起策略失敗，更危險的是用錯的數字得出漂亮的結論。以下都是在既有研究中被自己發現、修正，並寫成檢查規則的案例。</p>
-  <div class="audit">
-    <div class="au"><b>名次選股偏誤</b><p>回測股票池用「現在的」前 N 大，等於事先知道誰會長大，灌水出假 alpha。</p><div class="fix">→ 改用當時點可得的固定門檻＋walk-forward＋alpha 迴歸三關</div></div>
-    <div class="au"><b>缺值藏住回撤</b><p>128 個 NaN 剛好藏住 2022 空頭，最大回撤 −47.7% 被誤報成 −37.2%。</p><div class="fix">→ 報酬序列產出後強制檢查無缺值</div></div>
-    <div class="au"><b>基準選錯，結論反轉</b><p>等權中小股投組只比 0050，量到的是規模 beta；補上等權母體基準後，「訊號失效」的推論被推翻。</p><div class="fix">→ 基準必須與投組母體同口徑</div></div>
-    <div class="au"><b>分年切割漏一季</b><p>季頻 NAV 用 groupby(年) 取頭尾，漏掉 12 月到 3 月那季，2026 超額從 +49pp 誤算成 +2.8pp。</p><div class="fix">→ 跨期報酬一律用連續序列相乘</div></div>
-    <div class="au"><b>子集診斷不是規則</b><p>從既有交易切出「美股時段」的正值，寫成規則重跑就消失，t 值從 0.98 掉到 0.24。</p><div class="fix">→ 事後切出的子集只能當假設，必須重新預註冊</div></div>
-    <div class="au"><b>二手資料誤判</b><p>個股研究依賴二手摘要，被法說會一手簡報推翻；二手摘要系統性漏掉資產負債表與現金流。</p><div class="fix">→ 核心論點必須回查一手資料</div></div>
+
+<!-- 05 reports -->
+<section id="reports">
+  <h2><span class="no">05</span>報告範例：每天自動產出的盤前與盤後報告</h2>
+  <p class="sub">以下是 2026-11-27 系統自動產出的原文，未經修改。盤前簡報 08:30 產出；盤後報告 18:30 產出初版，22:30 以法人定案值覆核後發校正版。報告中「團隊研判」一律區分<strong>事實</strong>與<strong>研判</strong>，並附確認條件與停損規則。上方「研判回測」案例，就是拿這些報告逐日對答案的結果。</p>
+  <div class="rtabs">
+    <button class="rtab on" data-r="r-post">盤後報告 · 11/27</button>
+    <button class="rtab" data-r="r-pre">盤前簡報 · 11/27</button>
   </div>
+  <div class="report" id="r-post"><div class="rhead">台股盤後報告　2026-11-27</div><h2>一、大盤總覽</h2>
+<ul>
+<li>加權指數：<strong>39,308.08</strong>　🔴▲ +156.27（+0.40%）</li>
+<li>開高低：39,169 / 39,495 / 38,891</li>
+<li>成交金額：6,947 億（量縮 24%，較5日均量）</li>
+<li>技術位階：站上5日線、跌破月線（5日均 38,718／月均 40,861）</li>
+<li>櫃買指數：285.77（-1.40%）</li>
+</ul>
+<h2>二、市場廣度</h2>
+<ul>
+<li>上漲 <strong>700</strong> ／ 下跌 <strong>1075</strong> ／ 平盤 174（紅黑比 0.65，氣氛偏空）</li>
+<li>漲停 <strong>35</strong> ／ 跌停 <strong>9</strong></li>
+</ul>
+<h2>均線多空排列</h2>
+<ul>
+<li>多頭排列 <strong>61</strong> 家（前日 37，+24）</li>
+<li>空頭排列 <strong>604</strong> 家（前日 275，+329）</li>
+<li>多空比 <strong>0.10</strong>（前日 0.13，↓轉弱）</li>
+</ul>
+<h2>三、資金流向</h2>
+<p>（三大法人資料日：2026-11-27·已定案覆核）</p>
+<ul>
+<li>三大法人合計 <strong>-213 億</strong><ul>
+<li>外資 -296 億／投信 +85 億／自營 -2 億</li>
+<li>外資連續 <strong>10</strong> 日賣超</li>
+<li>投信連續 <strong>4</strong> 日買超</li>
+</ul>
+</li>
+<li>外資台指期淨未平倉 <strong>-107,503 口</strong>（偏空）（較前日 -1,228 口）</li>
+<li>融資餘額 4,302 億（-43 億）／融券餘額 18.5 萬張（+1.1 萬張）</li>
+</ul>
+<h2>四、法人焦點（依估算金額排序·張為主，括號為收盤價估算金額）</h2>
+<h3>上市 TWSE</h3>
+<ul>
+<li>外資買超：2603 長榮 +12,914張(估+32.2億)｜2882 國泰金 +19,902張(估+20.3億)｜2317 鴻海 +8,216張(估+18.0億)｜2357 華碩 +1,927張(估+15.4億)｜8046 南電 +2,148張(估+15.3億)｜2408 南亞科 +4,582張(估+14.1億)｜3189 景碩 +2,529張(估+13.4億)｜2891 中信金 +17,634張(估+12.1億)｜3653 健策 +240張(估+11.7億)｜2379 瑞昱 +1,318張(估+10.0億)</li>
+<li>外資賣超：2330 台積電 -8,711張(估-189.9億)｜2412 中華電 -24,273張(估-40.2億)｜2308 台達電 -2,084張(估-23.4億)｜3017 奇鋐 -647張(估-18.2億)｜3037 欣興 -2,595張(估-16.8億)｜2890 永豐金 -43,961張(估-15.4億)｜2303 聯電 -17,426張(估-15.2億)｜2059 川湖 -213張(估-14.9億)｜2345 智邦 -943張(估-14.7億)｜2892 第一金 -37,921張(估-13.5億)</li>
+<li>投信買超：2412 中華電 +22,766張(估+37.7億)｜3017 奇鋐 +830張(估+23.3億)｜2330 台積電 +912張(估+19.9億)｜2303 聯電 +18,671張(估+16.3億)｜2345 智邦 +849張(估+13.2億)｜2890 永豐金 +35,386張(估+12.4億)｜2892 第一金 +32,550張(估+11.6億)｜3665 貿聯-KY +652張(估+11.0億)｜2886 兆豐金 +21,203張(估+10.0億)｜1560 中砂 +1,049張(估+6.9億)</li>
+</ul>
+<h3>上櫃 TPEx</h3>
+<ul>
+<li>外資買超：6274 台燿 +1,576張(估+12.0億)｜6187 萬潤 +774張(估+5.4億)｜5347 世界 +2,557張(估+3.1億)｜3374 精材 +688張(估+2.3億)｜3293 鈊象 +278張(估+2.2億)｜3105 穩懋 +450張(估+2.0億)｜6190 萬泰科 +2,159張(估+1.5億)｜3264 欣銓 +751張(估+1.1億)｜6121 新普 +402張(估+1.1億)｜4749 新應材 +104張(估+0.6億)</li>
+<li>外資賣超：8299 群聯 -1,878張(估-29.7億)｜3260 威剛 -1,685張(估-4.6億)｜5274 信驊 -39張(估-3.7億)｜3324 雙鴻 -338張(估-2.7億)｜8358 金居 -915張(估-2.4億)｜1815 富喬 -2,184張(估-2.3億)｜3529 力旺 -84張(估-1.6億)｜6426 統新 -592張(估-1.4億)｜6223 旺矽 -32張(估-1.3億)｜5351 鈺創 -914張(估-0.8億)</li>
+<li>投信買超：8299 群聯 +2,569張(估+40.6億)｜3260 威剛 +2,397張(估+6.6億)｜3105 穩懋 +1,041張(估+4.6億)｜5274 信驊 +19張(估+1.8億)｜6223 旺矽 +16張(估+0.6億)｜8155 博智 +200張(估+0.4億)｜6584 南俊國際 +79張(估+0.2億)｜6147 頎邦 +158張(估+0.2億)｜6548 長科* +240張(估+0.1億)｜5483 中美晶 +99張(估+0.1億)</li>
+</ul>
+<h2>五、盤面焦點</h2>
+<ul>
+<li>漲停（35）：3011 今皓｜2923 鼎固-KY｜3685 元創精密｜3221 台嘉碩｜3138 耀登｜3178 公準｜3441 聯一光｜2413 環科｜2385 群光｜2491 吉祥全｜2460 建通｜2485 兆赫｜2466 冠西電｜2313 華通｜2316 楠梓電</li>
+<li>爆量強勢：2413 環科（量增6.3倍·+10.0%）｜3221 台嘉碩（量增5.2倍·+9.9%）｜6152 百一（量增4.9倍·+9.9%）｜2485 兆赫（量增4.2倍·+9.9%）｜5457 宣德（量增3.4倍·+6.0%）｜3701 大眾控（量增3.3倍·+9.8%）｜6285 啟碁（量增3.1倍·+4.1%）｜2316 楠梓電（量增2.8倍·+9.9%）</li>
+</ul>
+<h2>六、類股輪動</h2>
+<ul>
+<li>強勢：綠能環保類（+2.03%）｜造紙工業（+1.16%）｜創新板股票（+1.06%）｜水泥工業（+0.96%）｜居家生活類（+0.62%）</li>
+<li>弱勢：數位雲端（-2.25%）｜金融業（-1.86%）｜運動休閒（-1.58%）｜半導體業（-1.50%）｜玻璃陶瓷（-1.38%）</li>
+</ul>
+<h2>七、觀察名單（核心精選10 ＋ 全市場動態10）</h2>
+<h3>A. 核心龍頭池·今日最有亮點（雙向）</h3>
+<table>
+<thead>
+<tr>
+<th>代號</th>
+<th>名稱</th>
+<th>收盤</th>
+<th>漲跌%</th>
+<th>量比</th>
+<th>法人(億)</th>
+<th>亮點</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2059</td>
+<td>川湖</td>
+<td>7,025.0</td>
+<td>-1.82%</td>
+<td>1.3x</td>
+<td>-9.9</td>
+<td>🏧法人賣</td>
+</tr>
+<tr>
+<td>3665</td>
+<td>貿聯-KY</td>
+<td>1,680.0</td>
+<td>-6.15%</td>
+<td>0.8x</td>
+<td>+2.3</td>
+<td>📉重挫</td>
+</tr>
+<tr>
+<td>3661</td>
+<td>世芯-KY</td>
+<td>3,595.0</td>
+<td>-3.75%</td>
+<td>0.8x</td>
+<td>-9.2</td>
+<td>🏧法人賣</td>
+</tr>
+<tr>
+<td>2327</td>
+<td>國巨*</td>
+<td>344.0</td>
+<td>+1.33%</td>
+<td>0.9x</td>
+<td>-14.6</td>
+<td>🏧法人賣</td>
+</tr>
+<tr>
+<td>2330</td>
+<td>台積電</td>
+<td>2,180.0</td>
+<td>+1.63%</td>
+<td>0.7x</td>
+<td>-157.1</td>
+<td>🏧法人賣</td>
+</tr>
+<tr>
+<td>3008</td>
+<td>大立光</td>
+<td>4,235.0</td>
+<td>-4.29%</td>
+<td>1.0x</td>
+<td>-0.1</td>
+<td>📉重挫</td>
+</tr>
+<tr>
+<td>2345</td>
+<td>智邦</td>
+<td>1,555.0</td>
+<td>-4.01%</td>
+<td>0.9x</td>
+<td>-0.4</td>
+<td>📉重挫</td>
+</tr>
+<tr>
+<td>3037</td>
+<td>欣興</td>
+<td>646.0</td>
+<td>+0.47%</td>
+<td>1.1x</td>
+<td>-11.5</td>
+<td>🏧法人賣</td>
+</tr>
+<tr>
+<td>6510</td>
+<td>精測</td>
+<td>2,370.0</td>
+<td>-2.27%</td>
+<td>0.8x</td>
+<td>-0.8</td>
+<td>—</td>
+</tr>
+<tr>
+<td>3081</td>
+<td>聯亞</td>
+<td>1,395.0</td>
+<td>-9.71%</td>
+<td>0.5x</td>
+<td>-2.1</td>
+<td>📉重挫</td>
+</tr>
+</tbody>
+</table>
+<h3>B. 全市場動態·今日最強勢（漲＋量＋法人買）</h3>
+<table>
+<thead>
+<tr>
+<th>代號</th>
+<th>名稱</th>
+<th>收盤</th>
+<th>漲跌%</th>
+<th>量比</th>
+<th>法人(億)</th>
+<th>亮點</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2313</td>
+<td>華通</td>
+<td>184.5</td>
+<td>+9.82%</td>
+<td>2.2x</td>
+<td>+8.7</td>
+<td>💥爆量 🔥強漲 🏦法人買</td>
+</tr>
+<tr>
+<td>2316</td>
+<td>楠梓電</td>
+<td>122.5</td>
+<td>+9.87%</td>
+<td>2.8x</td>
+<td>+1.3</td>
+<td>💥爆量 🔥強漲</td>
+</tr>
+<tr>
+<td>2385</td>
+<td>群光</td>
+<td>101.0</td>
+<td>+9.78%</td>
+<td>2.0x</td>
+<td>+2.8</td>
+<td>🔥強漲 🚀創20日高</td>
+</tr>
+<tr>
+<td>6190</td>
+<td>萬泰科</td>
+<td>68.0</td>
+<td>+9.85%</td>
+<td>2.1x</td>
+<td>+1.4</td>
+<td>💥爆量 🔥強漲 🚀創20日高</td>
+</tr>
+<tr>
+<td>6669</td>
+<td>緯穎</td>
+<td>1,670.0</td>
+<td>+6.37%</td>
+<td>1.7x</td>
+<td>+1.8</td>
+<td>🔥強漲</td>
+</tr>
+<tr>
+<td>6152</td>
+<td>百一</td>
+<td>16.6</td>
+<td>+9.90%</td>
+<td>4.9x</td>
+<td>+0.1</td>
+<td>💥爆量 🔥強漲</td>
+</tr>
+<tr>
+<td>6443</td>
+<td>元晶</td>
+<td>25.7</td>
+<td>+6.20%</td>
+<td>2.7x</td>
+<td>+0.5</td>
+<td>💥爆量 🔥強漲</td>
+</tr>
+<tr>
+<td>3491</td>
+<td>昇達科</td>
+<td>1,480.0</td>
+<td>+7.25%</td>
+<td>1.8x</td>
+<td>+0.6</td>
+<td>🔥強漲</td>
+</tr>
+<tr>
+<td>2466</td>
+<td>冠西電</td>
+<td>361.5</td>
+<td>+9.88%</td>
+<td>1.1x</td>
+<td>+2.9</td>
+<td>🔥強漲</td>
+</tr>
+<tr>
+<td>3653</td>
+<td>健策</td>
+<td>4,885.0</td>
+<td>+6.54%</td>
+<td>1.2x</td>
+<td>+6.0</td>
+<td>🔥強漲 🏦法人買</td>
+</tr>
+</tbody>
+</table>
+<h2>八、重要消息（團隊判讀·依當日重要性）</h2>
+<p><strong>大盤／總經</strong></p>
+<ul>
+<li><a href="https://news.google.com/rss/articles/CBMiS0FVX3lxTE9Rekc4ZDRpdWV5RXFqazl1dFlfYllaTEg4Sk5USHdPQ25oYkhBMVVZOWtsWkVkeWRPZ1g4bFJNb1R3TkJtdzhIYk53RQ?oc=5">美股盤前／黑色星期五AI股大反攻！台積電ADR一度飆近5% 道瓊期大漲逾600點</a> — 美股盤前 AI 股反彈，台積電 ADR 一度漲近 5%，道瓊期貨大漲逾 600 點（盤前報價，收盤未定）。第 25 則也報了同一件事。今日台股加權漲 0.40%，但下跌 1075 家多於上漲 700 家，外資賣超 296 億，是權值股撐住指數，ADR 收盤會影響明天權值股開盤。（FTNN新聞·11/27 21:40）</li>
+<li><a href="https://news.google.com/rss/articles/CBMiT0FVX3lxTE16MXNLR3pnUDY2a3JCRnRPYXJ3ajZ3LWlBWlU0bWVyRHRWN2RQYTdtWm1IYUl0Z0tyeVNlRmpYclRYcTFxQzZrbENXZjd4NDg?oc=5">〈國泰金法說〉國壽9、10月提前大減碼股票 股市震盪下淨值比仍穩守11.2%以上</a> — 國泰金法說：國壽 9、10 月提前大減碼股票，淨值比守在 11.2% 以上（公司法說，事實）。第 4 則也報導前三季股票處分利益破千億、台股投報率 37.6%。壽險獲利了結是近期現貨賣壓的來源之一。（鉅亨網·11/27 16:16）</li>
+<li><a href="https://news.google.com/rss/articles/CBMiwwJBVV95cUxPVXdNY2wtek1zM1J6cTFOUVBRZ2NxNUFpNVppRzhVVEIxa014TVBnU01GVVJkMlppMFY2bjhmWVNOUmlrYmlOanV3ODVnNGxObG1DVmptRktaNGppRjVrWVNDR09EeC0tRHBJVzZHRDJucl9NOHhFc3dTSEJ4eFBHaHphb2NFNVc1bDFJRE44RGgxRkh1NXlEeFhybGVfWnU4c2xESzJ2Qk9tT2d1enZZTVA0MS1mT0c5YUdpUWVFQkE5clU2ZllyQkdaU0ZkMHlYOV90dVJpQnZicmxEOE9BM192T2Z2empFaGZTS2xDMF83SFB1LVBqUWpmQUhwSEtrMHpqUjFBaHFhTjVqWmFRRkpYdm9aOUVuMGZFclhqeXpSd05GMkt1MWF6dzI1V3p1WFBTcmd5RGstbGlSWVhwdFZEYw?oc=5">AI熱潮恐反噬美股？美銀示警2027年恐反轉 3大劇本曝</a> — 美銀示警 2027 年 AI 熱潮可能反噬美股並提出 3 種劇本（外資券商觀點，未證實）。第 22 則「美股牛市恐告終」也是觀點，兩則可對照今日外資持續賣超，看外資風險偏好有沒有降溫。（Yahoo新聞·11/27 22:05）</li>
+</ul>
+<p><strong>產業／個股</strong></p>
+<ul>
+<li><a href="https://news.google.com/rss/articles/CBMiT0FVX3lxTE11TFlHSWdXenlPTlJRNHI0LUFJSDBJTzFpenhhZW9xczdwNVVuN0pISVMyeVpOWThIYVJ5dDc1VjRrYjhMaDd3ZmNZV3BOTkE?oc=5">〈第一金法說〉現金股利配發保底6成！一銀喊台股修正是買點 明年SWAP上看127億</a> — 第一金法說：現金股利配發率保底 6 成（公司政策說法）。「台股修正是買點」「明年 SWAP 上看 127 億」是公司預估，未證實。（鉅亨網·11/27 18:47）</li>
+<li><a href="https://news.google.com/rss/articles/CBMiT0FVX3lxTFBmMjBWYXpSUDhQVk9RbWxiVkRrOHRWWjJSVnhPd3ZpRHZNbHRQR2RrbkRZUHFudUUwbU9PeGxHNW5oQTFHNVBYUmFLLTJURkk?oc=5">眾達-KY自結10月EPS淨損0.46元 單月虧損3200萬元</a> — 眾達-KY 自結 10 月單月虧損 3200 萬元，EPS −0.46 元（公司自結，事實）。這是光通訊個股的基本面警訊。（鉅亨網·11/27 19:55）</li>
+<li><a href="https://news.google.com/rss/articles/CBMiT0FVX3lxTE1VZWhCZFRSVDlEZGFZVkJlT00wMzd0cWhBUWZ3c3Z6RXRrdzlYR0Rmbnpael9lTXRBOUlzTWNIZ0tqc3FYOGNzWFc1eFhSQkk?oc=5">正崴看好明年AI高速線出貨續成長 算力中心需求旺租金有調漲空間</a> — 正崴法說看好明年 AI 高速線出貨續成長、算力中心租金有調漲空間（公司展望，未證實）。可和第 9 則的連接器需求題材對照，但第 9 則是法人點名個股，屬單一來源，已降權。（鉅亨網·11/27 20:15）</li>
+</ul>
+<h2>九、明日關注（團隊研判）</h2>
+<ul>
+<li>【大盤情境】事實：今日收 39,308（+0.40%），站上 5 日均 38,718，但仍比月均 40,861 低約 3.8%；量比 5 日均量少 24%，下跌 1,075 家多於上漲 700 家。研判：指數小漲但多數股票下跌，屬於量縮、廣度偏弱的反彈，還不算止跌確認。下一交易日是 11/30（週一）。①守住 38,718 且量能回升，視為區間整理，上檔先看 40,000 整數關、再看月均 40,861；②跌破 38,718，反彈結構失敗，下一步回測前低區。沒有帶量站回 40,861 之前，一律以「月線下的反彈」看待，不追高加碼。</li>
+<li>【籌碼延續性】事實：外資賣超 296 億、投信買超 85 億，合計仍是淨賣。另外，盤後初值和定案值可能有落差，晚間定案前先當暫定數字。研判：外資大賣、指數卻收紅，比較像投信作帳加上權值股撐盤。11/30 是月底，投信作帳動機可能延續到當天，但 12 月初容易退潮。外資若連 2 日賣超 200 億以上，反彈延續的機率就偏低。觀察重點：外資賣超是否收斂到百億以內、台指期外資淨空單是否回補。兩者都沒出現前，偏向「投信撐、外資提款」的拉鋸格局。</li>
+<li>【機會洞察｜法人有買的逆勢股】事實：華通 +9.8%、法人買超 +8.7 億，是清單中法人買最多的；冠西電 +2.9 億、群光 +2.8 億、萬泰科 +1.4 億、楠梓電 +1.3 億，都是法人買超帶動的漲停。研判（屬推論）：華通、楠梓電同屬 PCB，可能和低軌衛星／AI 伺服器板的題材輪動有關；群光、冠西電、萬泰科可能是電子零組件低基期補漲，族群主因需要盤後查新聞與公告確認。確認條件：①不跌破今日漲停價、開高不回補今日跳空缺口；②成交量至少維持今日 7 成，不能急縮；③法人隔日續買（看定案數字）。只要一項不成立就不追。</li>
+<li>【機會洞察｜純籌碼行情、風險較高的逆勢股】事實：環科 +10.0%（法人 -0.3 億）、兆赫 +9.9%（法人 -0.2 億）、百一 +9.9%（法人 +0.1 億），漲停時法人幾乎沒買。產業面則是綠能環保 +2.03%、造紙 +1.16%、水泥 +0.96%，偏防禦與內需。研判：這三檔多半是主力或散戶題材資金推動，漲停隔日常有隔日沖賣壓，開高走低的風險大於前一點那幾檔。只建議觀察，不建議追價。若要參與，等回測 5 日均線不破、量縮整理後再看。綠能、水泥、造紙的強勢較可能是資金暫時避風港，不宜解讀為主流換手。</li>
+<li>【操作紀律與風險】部門過去的回測顯示，殺盤日抗跌的「逆勢強勢股」5～20 日後反而平均跑輸大盤；籌碼排名的時效也只有一到兩週，所以今日強勢不代表會延續，更不是保證。進場規則：停損設在今日漲停K的最低點，或進場價減 1 倍 ATR，兩者取較寬者；算出來報酬風險比低於 1.5 就放棄。單檔部位不超過總資金 5%，逆勢題材合計不超過 15%。變數：①週末美股感恩節假期後量能低，週一跳空風險高；②11/30 月底，有作帳行情與結帳賣壓兩種可能，可能還有指數調整的被動資金（日期待查證）；③外資如果持續提款，強勢股補跌常是最後一段。</li>
+</ul>
+<hr />
+<p><em>本報告為資料彙整，非投資建議。資料來源：FinMind、Google News。</em></p></div>
+  <div class="report" id="r-pre" hidden><div class="rhead">台股盤前簡報　2026-11-27</div><p><strong>開盤情境定調：偏空</strong>　外部偏負向，開盤宜保守、控制部位，留意停損。</p>
+<h2>一、隔夜美股（11/25 收盤）</h2>
+<ul>
+<li>道瓊：50,182.95　🔴▲ +0.33%</li>
+<li>那斯達克：23,585.80　🟢▼ -0.62%</li>
+<li>S&amp;P500：7,182.78　🟢▼ -0.25%</li>
+<li>費城半導體：8,774.86　🟢▼ -0.65%</li>
+</ul>
+<h2>二、台積電 ADR</h2>
+<ul>
+<li>TSM：US$ 342.34　🟢▼ -1.96%（11/25，領先台積電開盤方向）</li>
+</ul>
+<h2>三、台指期（近月）</h2>
+<ul>
+<li>夜盤收（11/27 盤後）：39,492　— +0 點（隔夜變化，vs 前一交易日結算）</li>
+<li>日盤收（11/26）：39,455（+1,332）｜未平倉 131,028</li>
+</ul>
+<h2>四、今日除權息</h2>
+<ul>
+<li>今日 <strong>1</strong> 檔除權息：3706 神達（除權）</li>
+</ul>
+<h2>五、昨日法人動向（資料日 2026-11-26·延續性參考）</h2>
+<ul>
+<li>外資 -492 億（連 9 日賣超）</li>
+<li>投信 +212 億（連 3 日買超）</li>
+</ul>
+<h2>六、重要消息（今日前瞻）</h2>
+<p><strong>大盤／總經</strong></p>
+<ul>
+<li><a href="https://news.google.com/rss/articles/CBMikAFBVV95cUxPOEVmLTRKZUtFTlJUQm9uUnVnSTdTcm43d21fQllxM1k2bDZVdXdRMDY0bElVWXZvQU52T1ExTnAwTm5aSHBiamwtejcyNkNsR3JOcXB2SnJ5Sl8tMzFDN0Q2YUtlbjNzTjVzZTZSTWRSMHZoRzg2RVpRZnRzTWNYaFhaR1lSaFhibDlHU3Rzb1o?oc=5">東京通膨升溫 核心CPI年增率16個月來最大-新聞內容-基金</a>（MoneyDJ·11/27 08:24）</li>
+</ul>
+<p><strong>產業／個股</strong></p>
+<ul>
+<li><a href="https://news.google.com/rss/articles/CBMiakFVX3lxTE9rMGFxbEluR2hqWTQ4bUtjUWRZTkNySHROeDRucEstZUlCNEVLUDhUVUZYck1HZmI0S0JyY2FiVzgwVlZWUUk0RGdzU0RHRFZxZUFqcDAyUlBULU5SclE2eWNSd1NwTlVNNUE?oc=5">美國假日季給AI購物機器人一次證明“萬億美元”熱潮的機會</a>（TradingView·11/27 08:15）</li>
+<li><a href="https://news.google.com/rss/articles/CBMiggFBVV95cUxORWtzNnl5NHk3TlkyYkpoOER6eHN4cEJXUlFBVEp4eWE0UTFBc2xOWGh1QWEzWTdrYlU2UGZUb3hKUzZzVzFURWdSc0RpZWZRNkR2eU42SWNRRzZaQVRsTm5JMXlZZ285dE9JM2Nma3BMZ2FTVWRvLWs5XzZxY3NvMlJ3?oc=5">SpaceX獲准部署100萬顆衛星，帶動太空太陽能與AI伺服器需求-財經焦點情報站</a>（CMoney投資網誌·11/27 08:02）</li>
+<li><a href="https://news.google.com/rss/articles/CBMilwFBVV95cUxQU3BVVWVUckhydElNMXBOcVcycVphWnBkUE5FUk5nN2piQVVsa0NqUHh1YXJDNlZqMUU2clcwS1lKQnVqTUNqTFJyY2ZWV0M0NTVEMTQ0bm9MekZEbUhHVS16Wm8tdFBobXQwUTAwa0JEUlVTLTBVYU1VTm9fdjFRMV9sSFczX0oxMTJ3Nm1vNE5KMDJDZ3Uw?oc=5">台積電投資美國微妙變化！亞利桑那水電吃緊，德州投資將成談判籌碼？</a>（TechNews 科技新報·11/27 08:01）</li>
+<li><a href="https://news.google.com/rss/articles/CBMiWkFVX3lxTE5STWN5dDNZRTZ0MFNqQVVNNHRqNFhLcE9XR3Z6UkJQM3VXY0tucEthNnV5bElhd2xBN1V2LUU2NzRnRzNodHJGaE8tYjFGREgwU3NkcVpJWFN4Z9IBX0FVX3lxTE1tWXgycnhTenRFakk5X0tDTGtaME42dlBRX0dQVXRlZ3g5TnMtblhYQXVmdUgybmFSMTgtQU1kaTRyc3ZKUHZMaFVTZWlzNE9SNFFqQ280cG55eXhoaHA4?oc=5">美股休市台積電期貨上揚　台股拚緩步墊高</a>（經濟日報·11/27 08:00）</li>
+</ul>
+<hr />
+<p><em>本簡報為資料彙整，非投資建議。資料來源：FinMind、Google News。</em></p></div>
 </section>
 
 <!-- 06 tools -->
@@ -435,5 +746,11 @@ footer p+p{margin-top:6px}
 </footer>
 
 </div>
+<script>
+document.querySelectorAll('.rtab').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.rtab').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.report').forEach(r=>r.hidden=(r.id!==b.dataset.r));
+}));
+</script>
 </body>
 </html>
